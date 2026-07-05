@@ -1,0 +1,7 @@
+[workspace]
+name = "yijie-knowledge"
+stack = "Go + PostgreSQL + pgvector"
+
+[rules]
+citation_required_for_policy_answer = true
+no_real_merchant_data_in_evals = true
