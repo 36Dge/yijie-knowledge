@@ -1,3 +1,3 @@
-module github.com/36Dge/yijie/yijie-knowledge
+module github.com/36Dge/yijie-knowledge
 
-go 1.26.4
+go 1.26.5

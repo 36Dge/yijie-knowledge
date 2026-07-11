@@ -9,7 +9,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/36Dge/yijie/yijie-knowledge/internal/app"
+	"github.com/36Dge/yijie-knowledge/internal/app"
 )
 
 func main() {
