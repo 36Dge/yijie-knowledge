@@ -45,6 +45,21 @@
 
 API、摄取、检索和存储之间通过明确端口连接。领域规则不能依赖 HTTP 或具体 embedding provider，数据库行和传输 DTO 不直接充当领域对象。
 
+## Contract First
+
+- 每个任务先标记 `contract-impact = none | additive | semantic | breaking`；分类覆盖跨进程、跨仓、跨版本及持久化/重放边界，对外 API 承诺的 citation、freshness、filter、错误、分页和权限语义变化即使 DTO 未变也属于契约影响，`none` 必须说明理由；
+- 按 `breaking > semantic > additive > none` 的最高风险唯一选择；任一受支持交互可能失效即 breaking，不确定时不能假定 additive/none；
+- 跨仓查询/摄取 API、事件、citation 和公共 schema 先在 `yijie-contracts` 定义、评审、执行兼容检查并形成不可变 tag 或完整 commit；
+- 本仓固定精确 contract version、完整 commit 和可用时的 digest/generator 版本后，相关实现才可合并或启用；
+- 服务私有数据库/索引模型仍由 migration 管理，不直接发布为公共 DTO；wire DTO 与 domain/document/index 模型用显式 mapper 隔离；
+- 请求字段先由 provider 支持，响应字段/enum/event 先确认 consumers 容忍或升级；占位 `make generate` 不算契约消费验证。
+
+内部 ranking、chunking、索引、freshness 阈值和 retrieval/filter 算法由本仓设计、版本化
+数据和 eval 治理；除非作为跨仓可观察承诺，否则不进入中央契约。
+
+禁止临时跨仓 DTO、手改生成物和 dirty/floating sibling 发布来源。兄弟元仓存在时同时
+遵循 `../yijie/docs/dev/contract-first.md`。
+
 ## 数据模型与数据库
 
 - PostgreSQL + pgvector 是已选技术方向，但 schema、索引和真实连接尚未实现；
@@ -128,6 +143,7 @@ make dev      # 启动 knowledge-api 骨架
 
 - 来源、版本、许可、freshness 和 lineage 可追溯；
 - schema、模型、索引和检索策略经过明确确认，没有根据猜测落地；
+- 当 `contract-impact != none` 时按权威源路由：公共查询/摄取 wire 提供 contracts 不可变引用、consumer pin 和 conformance；私有数据库/索引提供 migration、旧数据→新 reader/回滚 reader、重建与受影响服务验证；内部 ranking/retrieval 承诺变化提供版本化 eval 基线；不适用的 contracts 字段写 `N/A + 理由`；所有路径记录部署/回滚顺序；`none` 只需分类理由；
 - citation 可定位原始版本，过期、冲突和无答案状态被正确表达；
 - 私有数据、租户隔离、删除和第三方处理符合安全约束；
 - `make lint`、`make test`、数据库集成测试及相关 RAG eval 通过；
